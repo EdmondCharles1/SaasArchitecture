@@ -80,3 +80,16 @@ temp/
 *.zip
 *.tar.gz
 *.rar
+
+# Documentation - Internal working documents (NOT for repo)
+LOT_2_CODE_REVIEW.md            # Internal code quality review
+LOT_2_IMPLEMENTATION.md         # Old implementation planning doc
+SESSION_COMPLETE.txt            # Session notes
+DELIVERY_REPORT_LOT_1.md        # Internal delivery documentation
+LOT_1_MANIFEST.md               # Internal manifest
+PHASE_*_MANUAL_TESTING.md       # Manual testing guides (use /backend/docs/testing/ instead)
+
+# Local working notes
+*.todo
+*.notes
+*.scratch

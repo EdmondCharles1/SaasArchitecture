@@ -20,5 +20,9 @@ module.exports = defineConfig({
   admin: {
     backendUrl: process.env.MEDUSA_BACKEND_URL || "http://localhost:7001",
   },
-  modules: [],
+  modules: [
+    {
+      resolve: "./src/modules/tenant",
+    },
+  ],
 });
