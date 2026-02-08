@@ -1,0 +1,82 @@
+# Environment
+.env
+.env.local
+.env.production
+.env.*.local
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.idea
+.vscode
+.vim
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+*.sublime-workspace
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+dist/
+build/
+.next/
+.medusa/
+.cache
+
+# Database
+*.db
+*.sqlite
+medusa-db.sql
+
+# Logs
+logs/
+*.log
+
+# Docker
+docker-compose.override.yml
+.dockerignore
+
+# Temporary files
+*.tmp
+*.temp
+.env.test
+
+# Private credentials
+.aws/
+.gcp/
+credentials.json
+
+# IDE
+.vscode/settings.json
+.vscode/launch.json
+.vscode/extensions.json
+
+# Testing
+coverage/
+.nyc_output/
+test-results/
+
+# Runtime
+tmp/
+temp/
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
