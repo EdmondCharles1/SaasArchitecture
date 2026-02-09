@@ -82,19 +82,13 @@ temp/
 *.rar
 
 # Documentation - Internal working documents (NOT for repo)
-LOT_2_CODE_REVIEW.md            # Internal code quality review
-LOT_2_IMPLEMENTATION.md         # Old implementation planning doc
-SESSION_COMPLETE.txt            # Session notes
-DELIVERY_REPORT_LOT_1.md        # Internal delivery documentation
-LOT_1_MANIFEST.md               # Internal manifest
+LOT_*.md                        # Lot documentation (review, implementation, manifest, summary)
 PHASE_*_MANUAL_TESTING.md       # Manual testing guides (use /backend/docs/testing/ instead)
-LOT_3_FINAL_SUMMARY.md          # Internal lot summary
-SECURITY_IMPROVEMENTS_PLAN.md   # Security implementation planning (reference only)
-SECURITY_IMPROVEMENTS_IMPLEMENTATION_SUMMARY.md # Implementation summary (reference only)
-PHASE_*_SUMMARY.md              # Phase completion summaries
-PHASE_*_COMPLETION*.md          # Phase completion reports
-backend/PHASE_*.md              # Phase working documents
-backend/migrations/PHASE_*.md   # Migration phase documentation
+SESSION_COMPLETE.txt            # Session notes
+SECURITY_IMPROVEMENTS_*.md      # Security planning and implementation documentation
+**/*PHASE_*.md                  # Phase working documents in any subdirectory
+**/*SECURITY_*.md               # Security documentation in any subdirectory
+**/*LOT_*.md                    # Lot documentation in any subdirectory
 
 # Local working notes
 *.todo
