@@ -11,7 +11,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
  * GET /admin/payment-credentials/moncash
  * Check if MonCash is configured for the current tenant
  */
-export async function GET(req: MedusaRequest, res: MedusaResponse): Promise<void> {
+export async function GET(req: MedusaRequest, res: MedusaResponse): Promise<MedusaResponse> {
   const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
 
   try {
@@ -29,7 +29,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse): Promise<void
     }
 
     // Get tenant service
-    const tenantService = req.scope.resolve("tenantService")
+    const tenantService = req.scope.resolve("tenantService") as any
 
     // Check if MonCash is configured
     const isConfigured = await tenantService.isPaymentProviderEnabled(tenantId, "moncash")
@@ -58,7 +58,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse): Promise<void
  * Save MonCash credentials for the current tenant
  * Credentials are encrypted before storage
  */
-export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<void> {
+export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<MedusaResponse> {
   const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
 
   try {
@@ -76,7 +76,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<voi
     }
 
     // Parse request body
-    const { client_id, client_secret, environment } = req.body
+    const { client_id, client_secret, environment } = req.body as {
+      client_id?: string
+      client_secret?: string
+      environment?: string
+    }
 
     // Validate required fields
     if (!client_id || !client_secret) {
@@ -88,8 +92,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<voi
     }
 
     // Get credential service and tenant service
-    const credentialService = req.scope.resolve("credentialService")
-    const tenantService = req.scope.resolve("tenantService")
+    const credentialService = req.scope.resolve("credentialService") as any
+    const tenantService = req.scope.resolve("tenantService") as any
 
     try {
       // Validate credentials format
@@ -155,7 +159,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<voi
  * DELETE /admin/payment-credentials/moncash
  * Remove MonCash credentials for the current tenant
  */
-export async function DELETE(req: MedusaRequest, res: MedusaResponse): Promise<void> {
+export async function DELETE(req: MedusaRequest, res: MedusaResponse): Promise<MedusaResponse> {
   const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
 
   try {
@@ -173,7 +177,7 @@ export async function DELETE(req: MedusaRequest, res: MedusaResponse): Promise<v
     }
 
     // Get tenant service
-    const tenantService = req.scope.resolve("tenantService")
+    const tenantService = req.scope.resolve("tenantService") as any
 
     try {
       // Disable MonCash provider for tenant
