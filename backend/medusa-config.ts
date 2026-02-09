@@ -24,5 +24,23 @@ module.exports = defineConfig({
     {
       resolve: "./src/modules/tenant",
     },
+    {
+      resolve: "./src/modules/payment",
+      options: {
+        providers: [
+          {
+            resolve: "./src/modules/payment/providers/moncash",
+            id: "moncash",
+            options: {
+              environment: process.env.MONCASH_ENV || "sandbox",
+              clientId: process.env.MONCASH_CLIENT_ID,
+              clientSecret: process.env.MONCASH_CLIENT_SECRET,
+              redirectUrl: process.env.MONCASH_REDIRECT_URL || "http://localhost:7001/payment/callback",
+              encryptionKey: process.env.PAYMENT_ENCRYPTION_KEY,
+            },
+          },
+        ],
+      },
+    },
   ],
 });
