@@ -91,6 +91,10 @@ PHASE_*_MANUAL_TESTING.md       # Manual testing guides (use /backend/docs/testi
 LOT_3_FINAL_SUMMARY.md          # Internal lot summary
 SECURITY_IMPROVEMENTS_PLAN.md   # Security implementation planning (reference only)
 SECURITY_IMPROVEMENTS_IMPLEMENTATION_SUMMARY.md # Implementation summary (reference only)
+PHASE_*_SUMMARY.md              # Phase completion summaries
+PHASE_*_COMPLETION*.md          # Phase completion reports
+backend/PHASE_*.md              # Phase working documents
+backend/migrations/PHASE_*.md   # Migration phase documentation
 
 # Local working notes
 *.todo
