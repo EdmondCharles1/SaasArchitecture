@@ -334,13 +334,101 @@ export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<voi
     }
 
     // ============================================
-    // STEP 9: Map Status and Return Success
+    // STEP 9: Transition Order State Based on Payment Status (FSM)
+    // ============================================
+
+    // Import OrderState for state transitions
+    const { OrderState } = await import("../../../modules/order/fsm/states")
+    const orderService = req.scope.resolve("orderService")
+
+    let orderStateTransitioned = false
+    let newOrderState: string | null = null
+
+    try {
+      if (referenceId) {
+        // Find order by reference_id
+        const orderResult = await db.query(
+          `SELECT id, state FROM "order" WHERE reference_id = $1 AND tenant_id = $2`,
+          [referenceId, tenantId]
+        )
+
+        if (orderResult?.rows?.[0]) {
+          const order = orderResult.rows[0]
+          const currentOrderState = order.state
+
+          // Map payment status to order state
+          let targetOrderState: string | null = null
+          let transitionReason = ""
+
+          switch (status) {
+            case "completed":
+            case "success":
+              targetOrderState = OrderState.AUTHORIZED
+              transitionReason = "Payment completed via MonCash webhook"
+              break
+            case "failed":
+            case "declined":
+              targetOrderState = OrderState.CANCELLED
+              transitionReason = "Payment failed via MonCash webhook"
+              break
+            case "cancelled":
+              targetOrderState = OrderState.CANCELLED
+              transitionReason = "Payment cancelled by customer"
+              break
+            case "expired":
+              targetOrderState = OrderState.CANCELLED
+              transitionReason = "Payment authorization expired"
+              break
+          }
+
+          // Transition order if state changed
+          if (targetOrderState && currentOrderState !== targetOrderState) {
+            try {
+              await orderService.transitionState(order.id, targetOrderState, tenantId, {
+                actor: transactionId,
+                actorType: "webhook",
+                reason: transitionReason,
+                metadata: {
+                  monCashTransactionId: transactionId,
+                  paymentStatus: status,
+                  amount,
+                  webhookTimestamp: timestamp,
+                },
+              })
+
+              orderStateTransitioned = true
+              newOrderState = targetOrderState
+
+              logger.info(
+                `[MonCash Webhook] ${requestId} Order state transitioned: ${currentOrderState} → ${targetOrderState} ✓`
+              )
+
+              // Trigger inventory decrement if transitioning to AUTHORIZED
+              if (targetOrderState === OrderState.AUTHORIZED) {
+                await triggerInventoryDecrement(db, order.id, tenantId, logger, requestId)
+              }
+            } catch (stateError) {
+              logger.error(
+                `[MonCash Webhook] ${requestId} Order state transition failed: ${stateError}`
+              )
+              // Don't fail webhook if state transition fails
+            }
+          }
+        }
+      }
+    } catch (orderError) {
+      logger.warn(`[MonCash Webhook] ${requestId} Order processing error: ${orderError}`)
+      // Don't fail webhook if order processing fails
+    }
+
+    // ============================================
+    // STEP 10: Map Status and Return Success
     // ============================================
 
     const action = mapWebhookStatusToAction(status)
 
     logger.info(
-      `[MonCash Webhook] ${requestId} Webhook processed successfully ✓ (txId: ${transactionId}, action: ${action})`
+      `[MonCash Webhook] ${requestId} Webhook processed successfully ✓ (txId: ${transactionId}, action: ${action}, order_transitioned: ${orderStateTransitioned})`
     )
 
     // Return success response to MonCash
@@ -351,6 +439,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<voi
       action,
       tenantId,
       requestId,
+      orderStateTransitioned,
+      newOrderState,
       timestamp: new Date().toISOString(),
     })
   } catch (error) {
@@ -360,6 +450,79 @@ export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<voi
       message: "An unexpected error occurred processing the webhook",
       requestId,
     })
+  }
+}
+
+/**
+ * Trigger inventory decrement asynchronously
+ * Called when payment is authorized
+ */
+async function triggerInventoryDecrement(
+  db: any,
+  orderId: string,
+  tenantId: string,
+  logger: any,
+  requestId: string
+) {
+  try {
+    // Get order items
+    const orderResult = await db.query(
+      `SELECT items FROM "order" WHERE id = $1 AND tenant_id = $2`,
+      [orderId, tenantId]
+    )
+
+    if (orderResult?.rows?.[0]) {
+      const order = orderResult.rows[0]
+      const items = Array.isArray(order.items)
+        ? order.items
+        : typeof order.items === "string"
+          ? JSON.parse(order.items)
+          : []
+
+      if (items.length === 0) {
+        return
+      }
+
+      // Queue inventory decrement asynchronously
+      setImmediate(async () => {
+        try {
+          logger.debug(
+            `[MonCash Webhook] ${requestId} Decrementing inventory for ${items.length} items`
+          )
+
+          // Decrement each item using atomic operation
+          for (const item of items) {
+            const productId = item.product_id || item.productId
+            const quantity = item.quantity
+
+            if (productId && quantity > 0) {
+              await db.query(
+                `UPDATE product
+                 SET inventory_quantity = inventory_quantity - $1, updated_at = NOW()
+                 WHERE id = $2 AND tenant_id = $3 AND inventory_quantity >= $1`,
+                [quantity, productId, tenantId]
+              )
+
+              logger.debug(
+                `[MonCash Webhook] ${requestId} Inventory decremented: ${productId} (-${quantity})`
+              )
+            }
+          }
+
+          logger.info(
+            `[MonCash Webhook] ${requestId} Inventory decrement completed for order: ${orderId}`
+          )
+        } catch (error) {
+          logger.error(
+            `[MonCash Webhook] ${requestId} Inventory decrement error: ${error}`
+          )
+        }
+      })
+    }
+  } catch (error) {
+    logger.warn(
+      `[MonCash Webhook] ${requestId} Failed to trigger inventory decrement: ${error}`
+    )
   }
 }
 
