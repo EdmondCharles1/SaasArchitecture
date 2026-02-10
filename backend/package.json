@@ -5,19 +5,20 @@
   "author": "TDS",
   "license": "MIT",
   "scripts": {
-    "build": "medusa build",
-    "seed": "medusa exec ./src/scripts/seed.ts",
-    "start": "medusa start",
-    "dev": "medusa develop",
-    "db:setup": "medusa db:setup",
-    "db:migrate": "medusa db:migrate",
-    "db:generate": "medusa db:generate"
+    "build": "npx medusa build",
+    "seed": "npx medusa exec ./src/scripts/seed.ts",
+    "start": "npx medusa start",
+    "dev": "npx medusa develop",
+    "db:setup": "npx medusa db:setup",
+    "db:migrate": "npx medusa db:migrate",
+    "db:generate": "npx medusa db:generate"
   },
   "dependencies": {
     "@medusajs/admin-sdk": "2.13.1",
     "@medusajs/cli": "2.13.1",
     "@medusajs/framework": "2.13.1",
-    "@medusajs/medusa": "2.13.1"
+    "@medusajs/medusa": "2.13.1",
+    "typeorm": "^0.3.28"
   },
   "devDependencies": {
     "@swc/core": "^1.7.28",
